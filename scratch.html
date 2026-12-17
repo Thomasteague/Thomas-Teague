@@ -7,7 +7,6 @@
     <title>Complete the Song | Scratch Page</title>
     <!-- Separate from-scratch stylesheet for this page only -->
     <link rel="stylesheet" href="styles/scratch.css">
-    <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
 </head>
 <body>
 <div class="page-shell" id="top">
@@ -89,10 +88,9 @@
         <h2>Music, in data</h2>
         <p>This live Tableau graph explores music sales by genre and region.
         Hover and click around in it - it is interactive, not a picture.</p>
-        <tableau-viz class="tableau-frame" id="tableauViz"
-            src="https://public.tableau.com/views/jeremyshortMusic/MusicSalesDashboard"
-            toolbar="bottom" hide-tabs>
-        </tableau-viz>
+        <iframe class="tableau-frame" title="Music Sales Dashboard - Tableau"
+            src="https://public.tableau.com/views/jeremyshortMusic/MusicSalesDashboard?:embed=y&amp;:showVizHome=no&amp;:toolbar=bottom">
+        </iframe>
     </div>
 
     <div class="footer-box">
