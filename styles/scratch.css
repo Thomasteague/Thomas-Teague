@@ -1,0 +1,84 @@
+/* Scratch page stylesheet - written from scratch for scratch.html only.
+   This is separate from styles.css, which styles the professional pages. */
+body {
+    margin: 0;
+    background-color: #fdf3e3;
+    color: #263238;
+    font-family: Verdana, Geneva, sans-serif;
+    line-height: 1.65;
+}
+.page-shell {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 28px 22px 56px;
+    position: relative;
+}
+.top-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 14px 18px;
+    background-color: #263238;
+    border-radius: 12px;
+}
+.top-nav a {
+    color: #ffffff;
+    font-weight: bold;
+    text-decoration: none;
+}
+.hero-box {
+    text-align: center;
+    padding: 42px 24px 30px;
+}
+.hero-box h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    color: #b23a2e;
+    font-size: 52px;
+    line-height: 1.05;
+    margin: 10px 0;
+}
+.card {
+    background-color: #ffffff;
+    border: 2px solid #e8dcc4;
+    border-radius: 16px;
+    padding: 26px;
+    margin: 22px 0;
+    position: relative;
+}
+.two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
+}
+.scratch-photo {
+    width: 100%;
+    border-radius: 14px;
+    display: block;
+}
+.play-button {
+    display: inline-block;
+    background-color: #b23a2e;
+    color: #ffffff;
+    padding: 13px 24px;
+    border-radius: 999px;
+    font-weight: bold;
+    text-decoration: none;
+}
+.video-frame, .tableau-frame {
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+}
+.video-frame { aspect-ratio: 16 / 9; }
+.tableau-frame { height: 640px; }
+.footer-box {
+    text-align: center;
+    font-size: 13px;
+    padding-top: 18px;
+}
+@media (max-width: 700px) {
+    .two-col { grid-template-columns: 1fr; }
+    .hero-box h1 { font-size: 38px; }
+    .tableau-frame { height: 520px; }
+}

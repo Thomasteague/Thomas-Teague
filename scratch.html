@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Thomas Teague scratch page about animated movie music, built from scratch.">
+    <title>Complete the Song | Scratch Page</title>
+    <!-- Separate from-scratch stylesheet for this page only -->
+    <link rel="stylesheet" href="styles/scratch.css">
+    <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+</head>
+<body>
+<div class="page-shell" id="top">
+
+    <div class="top-nav">
+        <a href="index.html">Home</a>
+        <a href="aboutme.html">About Me</a>
+        <a href="resume.html">Resume</a>
+        <a href="scratch.html">Scratch Page</a>
+        <a href="webapp.html">Web App</a>
+    </div>
+
+    <div class="hero-box">
+        <p>MY SCRATCH PAGE</p>
+        <h1>Complete the Song</h1>
+        <p>I love animated movie music because a few notes can bring back a whole scene.
+        So I turned that into a game: hear ten seconds, then remember the next five words.</p>
+        <p><a class="play-button" href="webapp.html">Play the web app</a></p>
+        <p>
+            <a href="#songs">Jump to the song list</a> |
+            <a href="#video">Jump to the video</a> |
+            <a href="#data">Jump to the Tableau graph</a>
+        </p>
+    </div>
+
+    <div class="card two-col">
+        <div>
+            <h2>Why these songs?</h2>
+            <p>The rounds mix Disney and other animated films I grew up with, plus a few
+            I came to love later. The fun is not just knowing the chorus - it is remembering
+            exactly where the line goes next.</p>
+            <p><a href="index.html">Back to my professional home page</a></p>
+        </div>
+        <div>
+            <img class="scratch-photo" src="images/Brazil.png" alt="Thomas Teague">
+        </div>
+    </div>
+
+    <div class="card" id="songs">
+        <h2>The ten rounds</h2>
+        <p>The game is organized by the kind of movie moment each song comes from:</p>
+        <ol>
+            <li>Classic Disney moments
+                <ul>
+                    <li>Can You Feel the Love Tonight - The Lion King</li>
+                    <li>Be Our Guest - Beauty and the Beast</li>
+                    <li>I Won't Say I'm in Love - Hercules</li>
+                </ul>
+            </li>
+            <li>Adventure and courage
+                <ul>
+                    <li>I'll Make a Man Out of You - Mulan</li>
+                    <li>Where No One Goes - How to Train Your Dragon 2</li>
+                    <li>You're Welcome - Moana</li>
+                </ul>
+            </li>
+            <li>Feel-good finales
+                <ul>
+                    <li>Hawaiian Roller Coaster Ride - Lilo &amp; Stitch</li>
+                    <li>I've Got a Dream - Tangled</li>
+                    <li>The Apology Song - The Book of Life</li>
+                    <li>I'm Still Standing - Sing</li>
+                </ul>
+            </li>
+        </ol>
+        <p>Ready? <a href="webapp.html">Open the Complete the Song web app</a>.</p>
+    </div>
+
+    <div class="card" id="video">
+        <h2>Watch one of the songs</h2>
+        <p>Round one starts with this one. No spoilers for the next five words, though.</p>
+        <iframe class="video-frame" src="https://www.youtube.com/embed/KjgWWjkNbhU"
+            title="Elton John - Can You Feel the Love Tonight (Official Video)"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen></iframe>
+    </div>
+
+    <div class="card" id="data">
+        <h2>Music, in data</h2>
+        <p>This live Tableau graph explores music sales by genre and region.
+        Hover and click around in it - it is interactive, not a picture.</p>
+        <tableau-viz class="tableau-frame" id="tableauViz"
+            src="https://public.tableau.com/views/jeremyshortMusic/MusicSalesDashboard"
+            toolbar="bottom" hide-tabs>
+        </tableau-viz>
+    </div>
+
+    <div class="footer-box">
+        <p>THOMAS TEAGUE - 2026</p>
+        <p><a href="#top">Back to top</a> | <a href="index.html">Home</a> | <a href="webapp.html">Web App</a></p>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Play Complete the Song with audio-only clips and a five-word recall challenge.">
+    <title>Complete the Song | Web App</title>
+    <style>
+        body { margin:0; font-family: Georgia, "Times New Roman", serif; background:#17233b; color:#f7f1e3; }
+        .sidebar { padding:18px 24px; background:#0f1729; }
+        .brand { color:#f7f1e3; text-decoration:none; font-weight:bold; letter-spacing:.08em; }
+        .brand span { display:block; font-size:12px; opacity:.75; }
+        .sidebar-photo { display:none; }
+        .side-nav { margin-top:12px; display:flex; gap:16px; flex-wrap:wrap; }
+        .side-nav a { color:#ffffff; }
+        .sidebar-contact { margin-top:8px; font-size:13px; }
+        .sidebar-contact a { color:#ffffff; }
+        .main-content { max-width:860px; margin:0 auto; padding:32px 20px 56px; }
+        .page-hero h1 { font-size:52px; line-height:1; margin:8px 0; }
+        .page-hero h1 span { color:#ffd166; }
+        .eyebrow, .audio-kicker, .section-kicker { color:#ffd166; letter-spacing:.14em; font-size:12px; font-weight:bold; }
+        .audio-card { background:#f7f1e3; color:#17233b; border-radius:18px; padding:26px; box-shadow:0 18px 40px rgba(0,0,0,.35); }
+        .audio-card-top, .audio-progress-row, .audio-timer-row { display:flex; justify-content:space-between; gap:16px; font-size:13px; font-weight:bold; }
+        .audio-deck { display:flex; align-items:center; gap:18px; margin:20px 0; }
+        .audio-disc { width:72px; height:72px; border-radius:50%; background:radial-gradient(circle,#ffd166 0 18%,#17233b 19% 100%); flex:0 0 auto; }
+        .audio-bars { display:flex; align-items:flex-end; gap:3px; height:34px; margin-left:auto; }
+        .audio-bars i { display:block; width:5px; background:#c75146; }
+        .audio-bars i:nth-child(odd){height:22px}.audio-bars i:nth-child(even){height:32px}
+        .audio-button { background:#c75146; color:white; border:0; border-radius:999px; padding:12px 20px; font-weight:bold; cursor:pointer; margin:6px 6px 6px 0; }
+        .audio-button:disabled { opacity:.45; cursor:not-allowed; }
+        .audio-button-secondary { background:#17233b; }
+        .audio-progress, .audio-timer { height:10px; background:#ddd2bd; border-radius:999px; overflow:hidden; margin:10px 0 18px; }
+        .audio-progress span, .audio-timer span { display:block; height:100%; background:#c75146; width:0; }
+        input[type="text"] { width:100%; box-sizing:border-box; padding:13px; font-size:17px; border:2px solid #17233b; border-radius:10px; margin:8px 0; }
+        .site-footer { display:flex; justify-content:space-between; margin-top:28px; font-size:12px; }
+        .site-footer a { color:#ffffff; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <a class="brand" href="index.html" aria-label="Thomas Teague home">TT<span>THOMAS<br>TEAGUE</span></a>
+        <img class="sidebar-photo" src="images/Wilk.png" alt="Thomas Teague">
+        <nav class="side-nav" aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="aboutme.html">About Me</a>
+            <a href="resume.html">Resume</a>
+            <a href="scratch.html">Scratch Page</a>
+            <a class="active" href="webapp.html">Web App</a>
+        </nav>
+        <div class="sidebar-contact"><span>PROVO, UTAH</span><a href="mailto:thomasteague09@gmail.com">Get in touch ↗</a></div>
+    </aside>
+
+    <main class="main-content">
+        <header class="page-hero" id="top">
+            <p class="eyebrow">A LISTENING AND MEMORY CHALLENGE</p>
+            <h1>COMPLETE <span>THE SONG</span></h1>
+            <p class="hero-lead">Listen to a ten-second audio clip, then type the next five words you remember.</p>
+        </header>
+
+        <section class="audio-game" aria-label="Complete the Song game">
+            <div class="audio-card">
+                <div class="audio-card-top"><span id="trackArtist"></span><span id="audioStatus">LOADING AUDIO…</span></div>
+                <audio id="songAudio" data-track="lion-king" preload="metadata" src="music/can-you-feel-the-love-tonight.mp3" aria-label="Song audio"></audio>
+                <div id="audioDeck" class="audio-deck" aria-label="Song audio player">
+                    <div class="audio-disc" aria-hidden="true"><span></span></div>
+                    <div class="audio-track-info"><strong id="trackTitle"></strong><span id="trackCredit"></span></div>
+                    <div class="audio-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+
+                <section id="startScreen" class="audio-screen">
+                    <p class="audio-kicker">READY WHEN YOU ARE</p>
+                    <h2>Listen close.<br><span>Fill in the next five words.</span></h2>
+                    <p>Each round plays a fixed ten-second audio excerpt. You’ll get 10 seconds to think of the next five words.</p>
+                    <ul class="audio-rules">
+                        <li>Listen to a ten-second clip.</li>
+                        <li>Type the next five words from memory.</li>
+                        <li>Play the continuation and score yourself honestly.</li>
+                    </ul>
+                    <button id="startButton" class="audio-button" type="button" disabled>Start the game <span aria-hidden="true">→</span></button>
+                </section>
+
+                <section id="playScreen" class="audio-screen" hidden>
+                    <div class="audio-progress-row"><span id="roundLabel">ROUND 1 / 10</span><span class="audio-score">SCORE <strong id="scoreValue">0</strong></span></div>
+                    <div class="audio-progress"><span id="roundProgress"></span></div>
+                    <p id="phaseLabel" class="audio-kicker">LISTEN CLOSELY · 10 SECONDS</p>
+
+                    <div id="answerPanel" class="audio-answer-panel" hidden>
+                        <div class="audio-timer-row"><span>TIME TO ANSWER</span><strong><span id="secondsLeft">10</span>s</strong></div>
+                        <div class="audio-timer"><span id="answerTimerFill"></span></div>
+                        <label for="answerInput">Type the next five words</label>
+                        <input id="answerInput" type="text" autocomplete="off" placeholder="Your five words" aria-describedby="attemptsLeft feedback">
+                        <div class="audio-answer-meta"><span id="attemptsLeft"></span><span></span></div>
+                        <p id="feedback" class="audio-feedback" role="status" aria-live="polite"></p>
+                        <div class="audio-actions">
+                            <button id="submitButton" class="audio-button" type="button">Save guess</button>
+                            <button id="retryButton" class="audio-button audio-button-secondary" type="button" hidden>Try once more</button>
+                            <button id="revealButton" class="audio-button audio-button-secondary" type="button" hidden>Play continuation to check</button>
+                        </div>
+                    </div>
+
+                    <div id="reviewPanel" class="audio-review-panel" hidden>
+                        <p id="reviewMessage" class="audio-feedback">The audio will continue for five seconds. Compare it with your guess.</p>
+                        <p id="guessList" class="guess-list"></p>
+                        <div class="audio-actions">
+                            <button id="correctButton" class="audio-button" type="button" hidden>I got it right · +1</button>
+                            <button id="incorrectButton" class="audio-button audio-button-secondary" type="button" hidden>I missed it · 0</button>
+                            <button id="nextButton" class="audio-button" type="button" hidden>Next round →</button>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="resultScreen" class="audio-screen" hidden>
+                    <p class="audio-kicker">THAT’S A WRAP</p>
+                    <h2 id="resultTitle">Nice listening.</h2>
+                    <p class="audio-final-score"><strong id="finalScore">0 / 10</strong><span>points</span></p>
+                    <p id="resultMessage">Thanks for playing.</p>
+                    <button id="replayButton" class="audio-button" type="button">Play again <span aria-hidden="true">↻</span></button>
+                </section>
+            </div>
+        </section>
+
+        <section class="scratch-note audio-note"><p class="section-kicker">SCORING</p><p>The player checks each guess by listening to the continuation. The game stores the audio file but does not include the song lyrics as text.</p></section>
+        <footer class="site-footer"><span>THOMAS TEAGUE · 2026</span><a href="#top">Back to top ↑</a></footer>
+    </main>
+
+    <script>
+        const TOTAL_ROUNDS = 10;
+        const LISTEN_SECONDS = 10;
+        const ANSWER_SECONDS = 20;
+        const REVIEW_SECONDS = 10;
+        const CLIP_STARTS = [45.63, 15.92, 32.25, 13.11, 30.29, 37.15, 35.75, 34.29, 18.74, 31.77];
+        const TRACKS = {
+            lionKing: { key: "lion-king", title: "Can You Feel the Love Tonight", artist: "Elton John", src: "music/can-you-feel-the-love-tonight.mp3" },
+            hercules: { key: "hercules", title: "I Won’t Say I’m in Love", artist: "Hercules soundtrack", src: "music/i-wont-say-im-in-love.mp3" },
+            liloStitch: { key: "lilo-stitch", title: "Hawaiian Roller Coaster Ride", artist: "Lilo & Stitch soundtrack", src: "music/hawaiian-roller-coaster-ride.mp3" },
+            tangled: { key: "tangled", title: "I’ve Got a Dream", artist: "Tangled soundtrack", src: "music/ive-got-a-dream.mp3" },
+            moana: { key: "moana", title: "You’re Welcome", artist: "Dwayne Johnson", src: "music/youre-welcome.mp3" },
+            beautyBeast: { key: "beauty-beast", title: "Be Our Guest", artist: "Beauty and the Beast soundtrack", src: "music/be-our-guest.mp3" },
+            dragon: { key: "dragon", title: "Where No One Goes", artist: "How to Train Your Dragon 2 soundtrack", src: "music/where-no-one-goes.mp3" },
+            bookOfLife: { key: "book-of-life", title: "The Apology Song", artist: "The Book of Life soundtrack", src: "music/the-apology-song.mp3" },
+            mulan: { key: "mulan", title: "I’ll Make a Man Out of You", artist: "Mulan soundtrack", src: "music/make-a-man-out-of-you.mp3" },
+            sing: { key: "sing", title: "I’m Still Standing", artist: "Sing soundtrack", src: "music/im-still-standing.mp3" }
+        };
+        const songAudio = document.getElementById("songAudio");
+        let audioReady = false;
+        let roundNumber = 0;
+        let score = 0;
+        let attemptsUsed = 0;
+        let guesses = [];
+        let cutoffTime = 0;
+        let answerDeadline = 0;
+        let listenTimer;
+        let answerTimer;
+        let reviewTimer;
+        let roundScored = false;
+
+        const startScreen = document.getElementById("startScreen");
+        const playScreen = document.getElementById("playScreen");
+        const resultScreen = document.getElementById("resultScreen");
+        const answerPanel = document.getElementById("answerPanel");
+        const reviewPanel = document.getElementById("reviewPanel");
+        const answerInput = document.getElementById("answerInput");
+        const submitButton = document.getElementById("submitButton");
+        const retryButton = document.getElementById("retryButton");
+        const revealButton = document.getElementById("revealButton");
+        const nextButton = document.getElementById("nextButton");
+        const feedback = document.getElementById("feedback");
+        const answerTimerFill = document.getElementById("answerTimerFill");
+        const audioDeck = document.getElementById("audioDeck");
+
+        songAudio.addEventListener("loadedmetadata", () => {
+            audioReady = true;
+            document.getElementById("audioStatus").textContent = "AUDIO READY";
+            document.getElementById("startButton").disabled = false;
+        });
+        songAudio.addEventListener("error", () => {
+            document.getElementById("audioStatus").textContent = "AUDIO FILE NOT FOUND";
+            document.getElementById("startButton").disabled = true;
+        });
+
+        function chooseStartTime() {
+            return CLIP_STARTS[roundNumber] ?? 0;
+        }
+
+        function startGame() {
+            if (!audioReady) return;
+            window.clearTimeout(listenTimer);
+            window.clearTimeout(reviewTimer);
+            window.clearInterval(answerTimer);
+            songAudio.pause();
+            roundNumber = 0;
+            score = 0;
+            startScreen.hidden = true;
+            resultScreen.hidden = true;
+            playScreen.hidden = false;
+            startRound();
+        }
+
+        async function startRound() {
+            window.clearTimeout(listenTimer);
+            window.clearInterval(answerTimer);
+            attemptsUsed = 0;
+            guesses = [];
+            roundScored = false;
+            answerPanel.hidden = true;
+            reviewPanel.hidden = true;
+            document.getElementById("roundLabel").textContent = `ROUND ${roundNumber + 1} / ${TOTAL_ROUNDS}`;
+            document.getElementById("scoreValue").textContent = score;
+            document.getElementById("phaseLabel").textContent = `LISTEN CLOSELY · ${LISTEN_SECONDS} SECONDS`;
+            document.getElementById("roundProgress").style.width = `${((roundNumber + 1) / TOTAL_ROUNDS) * 100}%`;
+
+            const track = roundNumber === 0 ? TRACKS.lionKing : roundNumber === 1 ? TRACKS.hercules : roundNumber === 2 ? TRACKS.liloStitch : roundNumber === 3 ? TRACKS.tangled : roundNumber === 4 ? TRACKS.moana : roundNumber === 5 ? TRACKS.beautyBeast : roundNumber === 6 ? TRACKS.dragon : roundNumber === 7 ? TRACKS.bookOfLife : roundNumber === 8 ? TRACKS.mulan : TRACKS.sing;
+            document.getElementById("trackArtist").textContent = `${track.artist.toUpperCase()} · AUDIO ONLY`;
+            document.getElementById("trackTitle").textContent = track.title;
+            document.getElementById("trackCredit").textContent = `${track.artist} · audio clip`;
+            if (songAudio.dataset.track !== track.key) {
+                songAudio.pause();
+                audioDeck.classList.remove("is-playing");
+                document.getElementById("audioStatus").textContent = "LOADING NEXT SONG…";
+                const trackLoaded = new Promise((resolve) => {
+                    songAudio.addEventListener("loadedmetadata", resolve, { once: true });
+                    songAudio.addEventListener("error", resolve, { once: true });
+                });
+                songAudio.dataset.track = track.key;
+                songAudio.src = track.src;
+                songAudio.load();
+                await trackLoaded;
+                if (songAudio.error || !Number.isFinite(songAudio.duration)) {
+                    document.getElementById("audioStatus").textContent = "AUDIO FILE NOT FOUND";
+                    document.getElementById("phaseLabel").textContent = "THIS ROUND’S AUDIO COULD NOT LOAD";
+                    return;
+                }
+            }
+
+            const startAt = chooseStartTime();
+            cutoffTime = startAt + LISTEN_SECONDS;
+            songAudio.pause();
+            songAudio.currentTime = startAt;
+            audioDeck.classList.remove("is-playing");
+            try {
+                await songAudio.play();
+                audioDeck.classList.add("is-playing");
+                document.getElementById("audioStatus").textContent = "PLAYING · 10 SECOND CLIP";
+                listenTimer = window.setTimeout(stopListening, LISTEN_SECONDS * 1000);
+            } catch (error) {
+                document.getElementById("audioStatus").textContent = "PRESS START TO PLAY AUDIO";
+                document.getElementById("phaseLabel").textContent = "AUDIO COULD NOT START · TRY AGAIN";
+            }
+        }
+
+        function stopListening() {
+            songAudio.pause();
+            audioDeck.classList.remove("is-playing");
+            cutoffTime = songAudio.currentTime || cutoffTime;
+            document.getElementById("audioStatus").textContent = "CLIP PAUSED";
+            document.getElementById("phaseLabel").textContent = "YOUR TURN · TWO GUESSES";
+            answerPanel.hidden = false;
+            answerInput.disabled = false;
+            answerInput.value = "";
+            feedback.textContent = "";
+            feedback.className = "audio-feedback";
+            document.getElementById("attemptsLeft").textContent = "2 attempts left";
+            submitButton.hidden = false;
+            retryButton.hidden = true;
+            revealButton.hidden = true;
+            answerDeadline = Date.now() + ANSWER_SECONDS * 1000;
+            answerInput.focus();
+            updateAnswerTimer();
+            answerTimer = window.setInterval(updateAnswerTimer, 100);
+        }
+
+        function updateAnswerTimer() {
+            const millisecondsLeft = Math.max(0, answerDeadline - Date.now());
+            document.getElementById("secondsLeft").textContent = Math.ceil(millisecondsLeft / 1000);
+            answerTimerFill.style.width = `${(millisecondsLeft / (ANSWER_SECONDS * 1000)) * 100}%`;
+            if (millisecondsLeft <= 0) {
+                window.clearInterval(answerTimer);
+                answerInput.disabled = true;
+                submitButton.hidden = true;
+                retryButton.hidden = true;
+                revealButton.hidden = false;
+                feedback.textContent = "Time’s up. Play the continuation to check your guess.";
+                feedback.className = "audio-feedback feedback-wrong";
+            }
+        }
+
+        function submitGuess() {
+            if (answerPanel.hidden || answerInput.disabled || Date.now() >= answerDeadline) return;
+            const guess = answerInput.value.trim();
+            if (!guess) {
+                feedback.textContent = "Type your five words first.";
+                feedback.className = "audio-feedback feedback-neutral";
+                answerInput.focus();
+                return;
+            }
+            guesses.push(guess);
+            attemptsUsed += 1;
+            answerInput.value = "";
+            const attemptsLeft = Math.max(0, 2 - attemptsUsed);
+            document.getElementById("attemptsLeft").textContent = `${attemptsLeft} ${attemptsLeft === 1 ? "attempt" : "attempts"} left`;
+            submitButton.hidden = true;
+            revealButton.hidden = false;
+            if (attemptsUsed < 2) {
+                retryButton.hidden = false;
+                feedback.textContent = "Guess saved. Try once more or check the audio.";
+            } else {
+                retryButton.hidden = true;
+                feedback.textContent = "Two guesses saved. Check the audio to score this round.";
+            }
+            feedback.className = "audio-feedback";
+        }
+
+        function useSecondTry() {
+            if (attemptsUsed >= 2 || Date.now() >= answerDeadline) return;
+            answerInput.disabled = false;
+            answerInput.value = "";
+            answerInput.focus();
+            submitButton.hidden = false;
+            retryButton.hidden = true;
+            feedback.textContent = "Second try. Enter the five words you remember.";
+        }
+
+        async function revealContinuation() {
+            window.clearInterval(answerTimer);
+            window.clearTimeout(listenTimer);
+            answerInput.disabled = true;
+            answerPanel.hidden = true;
+            reviewPanel.hidden = false;
+            document.getElementById("reviewMessage").textContent = "The audio will continue for five seconds. Compare it with your guess.";
+            document.getElementById("guessList").textContent = guesses.length ? `Your guess${guesses.length > 1 ? "es" : ""}: ${guesses.join(" / ")}` : "No guess was entered this round.";
+            document.getElementById("correctButton").hidden = true;
+            document.getElementById("incorrectButton").hidden = true;
+            nextButton.hidden = true;
+            document.getElementById("phaseLabel").textContent = "CHECK THE AUDIO";
+            songAudio.currentTime = cutoffTime;
+            try {
+                await songAudio.play();
+                audioDeck.classList.add("is-playing");
+                document.getElementById("audioStatus").textContent = "PLAYING · CHECK YOUR GUESS";
+                reviewTimer = window.setTimeout(finishReveal, REVIEW_SECONDS * 1000);
+            } catch (error) {
+                finishReveal();
+            }
+        }
+
+        function finishReveal() {
+            songAudio.pause();
+            audioDeck.classList.remove("is-playing");
+            document.getElementById("audioStatus").textContent = "AUDIO PAUSED";
+            document.getElementById("reviewMessage").textContent = "Did your guess match the words you heard? Choose your score for this round.";
+            if (!guesses.length) {
+                nextButton.hidden = false;
+                document.getElementById("reviewMessage").textContent = "No guess this round, so it scores zero.";
+            } else {
+                document.getElementById("correctButton").hidden = false;
+                document.getElementById("incorrectButton").hidden = false;
+            }
+        }
+
+        function scoreRound(correct) {
+            if (roundScored) return;
+            roundScored = true;
+            if (correct) score += 1;
+            document.getElementById("scoreValue").textContent = score;
+            document.getElementById("reviewMessage").textContent = correct ? "Point earned. Nice recall." : "No point this round. Keep going.";
+            document.getElementById("correctButton").hidden = true;
+            document.getElementById("incorrectButton").hidden = true;
+            nextButton.hidden = false;
+            nextButton.textContent = roundNumber === TOTAL_ROUNDS - 1 ? "See final score →" : "Next round →";
+        }
+
+        function goNext() {
+            if (!roundScored && guesses.length) return;
+            if (roundNumber < TOTAL_ROUNDS - 1) {
+                roundNumber += 1;
+                startRound();
+                return;
+            }
+            playScreen.hidden = true;
+            resultScreen.hidden = false;
+            document.getElementById("finalScore").textContent = `${score} / ${TOTAL_ROUNDS}`;
+            const title = document.getElementById("resultTitle");
+            const message = document.getElementById("resultMessage");
+            if (score === TOTAL_ROUNDS) {
+                title.textContent = "Perfect score!";
+                message.textContent = "You remembered every five-word finish.";
+            } else if (score >= 6) {
+                title.textContent = "Beautifully done.";
+                message.textContent = "You remembered most of the song.";
+            } else {
+                title.textContent = "Thanks for listening.";
+                message.textContent = "Try again and see if you can beat your score.";
+            }
+            document.getElementById("replayButton").focus();
+        }
+
+        document.getElementById("startButton").addEventListener("click", startGame);
+        document.getElementById("replayButton").addEventListener("click", startGame);
+        submitButton.addEventListener("click", submitGuess);
+        retryButton.addEventListener("click", useSecondTry);
+        revealButton.addEventListener("click", revealContinuation);
+        document.getElementById("correctButton").addEventListener("click", () => scoreRound(true));
+        document.getElementById("incorrectButton").addEventListener("click", () => scoreRound(false));
+        nextButton.addEventListener("click", goNext);
+        answerInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") submitGuess();
+        });
+    </script>
+</body>
+</html>
